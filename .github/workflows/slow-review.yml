@@ -1,0 +1,26 @@
+name: RTL_433 continuous-ingestion review
+on:
+  pull_request:
+    paths:
+      - '**.go'
+      - '.github/workflows/slow-review.yml'
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.12'
+      - run: |
+          go mod verify
+          go test -race -count=1 -v ./...
+          go vet ./...
+          for arch in amd64 arm64; do
+            CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -o /tmp/rtl-$arch .
+          done
