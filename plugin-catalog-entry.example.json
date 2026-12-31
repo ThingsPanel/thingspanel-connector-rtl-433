@@ -1,6 +1,6 @@
 {
   "id": "rtl-433",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "kind": "service",
   "description": "rtl-433 MQTT read-only connector",
   "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
@@ -29,9 +29,24 @@
         "sub_topic_prefix": "plugin/rtl-433/",
         "http_address": "{alias}:{http_port}"
       }
-    }
+    },
+    "network_alias": "rtl-433"
   },
   "identity": {
     "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+  },
+  "env_user": {
+    "MQTT_SOURCE_BROKER": {
+      "description": "Operator-approved MQTT source URI on a dedicated private site network; use verified TLS or explicitly isolated plain TCP.",
+      "pattern": "(?:tcp|ssl)://[a-zA-Z0-9.-]+:[0-9]{1,5}",
+      "required": true,
+      "secret": false
+    },
+    "MQTT_SOURCE_ALLOWED_PREFIXES": {
+      "description": "Operator-approved exact source topic prefixes, no MQTT wildcard. Configure per-site broker ACL and isolated connector; not tenant isolation by itself.",
+      "pattern": "[a-zA-Z0-9_/-]+(?: *, *[a-zA-Z0-9_/-]+)*",
+      "required": true,
+      "secret": false
+    }
   }
 }

@@ -4,9 +4,9 @@ metadata:
   name: rtl-433
   displayName: "rtl-433 MQTT 设备接入"
   connectorKey: rtl-433
-  version: "1.0.0"
+  version: "1.0.1"
 spec:
-  image: ghcr.io/thingspanel/thingspanel-connector-rtl-433:v1.0.0
+  image: ghcr.io/thingspanel/thingspanel-connector-rtl-433:v1.0.1
   httpPort: 9001
   healthCheckPath: /health
   mqttTopicPrefix: "plugin/rtl-433/"
@@ -15,6 +15,8 @@ spec:
   additionalInfo:
     integration_kind: service_access
   envVars:
+    MQTT_SOURCE_ALLOWED_PREFIXES: ""
+    MQTT_SOURCE_BROKER: ""
     LOG_LEVEL: "info"
     SERVICE_SYNC_INTERVAL: "60s"
   resources:

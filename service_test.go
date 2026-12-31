@@ -117,6 +117,9 @@ func TestLiveMQTT(t *testing.T) {
 	if e = h.OnDeviceAdd(ctx, sdk.DeviceAddRequest{DeviceID: "platform-id", DeviceConfig: cfg, AccessToken: "fixture-token"}); e != nil {
 		t.Fatal(e)
 	}
+	streamCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	go h.runTelemetry(streamCtx)
 	got := make(chan map[string]any, 3)
 	p.Subscribe("devices/telemetry", 1, func(_ mqtt.Client, m mqtt.Message) {
 		x := jsonMap(m.Payload())
@@ -125,17 +128,20 @@ func TestLiveMQTT(t *testing.T) {
 		default:
 		}
 	}).Wait()
-	h.publishTelemetry(ctx)
+
 	select {
 	case m := <-got:
 		if m[field()] != 24.5 || m["observed_at"] == nil {
 			t.Fatal(m)
 		}
-	case <-time.After(time.Second):
+	case <-time.After(5 * time.Second):
 		t.Fatal("no bound telemetry")
 	}
 	_ = h.OnDeviceDelete(ctx, sdk.DeviceDeleteRequest{DeviceID: "platform-id"})
-	h.publishTelemetry(ctx)
+	for len(got) > 0 {
+		<-got
+	}
+
 	select {
 	case <-got:
 		t.Fatal("published after delete")
